@@ -8,6 +8,7 @@ import Home from './pages/Home'
 import About from './pages/About'
 import Collections from './pages/Collections'
 import Contact from './pages/Contact'
+import ProductManagement from './pages/ProductManagement'
 
 import './App.css'
 
@@ -22,6 +23,7 @@ function App() {
         <Route path="/about" element={<About />} />
         <Route path="/collections" element={<Collections />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/inventory" element={<ProductManagement />} />
       </Routes>
 
       <Footer />

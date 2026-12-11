@@ -914,3 +914,149 @@
     font-size: 25px;
   }
 }
+
+/* VOGUEVA Product Management */
+
+.inventory-page {
+  max-width: 1200px;
+  margin: auto;
+  padding: 60px 24px;
+  color: #25221f;
+}
+
+.inventory-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.inventory-heading h1 {
+  font-family: Georgia, serif;
+  font-size: 42px;
+  margin: 12px 0;
+}
+
+.inventory-heading p {
+  color: #ad9277;
+  letter-spacing: 2px;
+}
+
+.inventory-panel {
+  background: #ffffff;
+  border: 1px solid #d9c8b4;
+  padding: 28px;
+  margin-bottom: 30px;
+  border-radius: 8px;
+}
+
+.inventory-panel h2 {
+  font-family: Georgia, serif;
+  margin-bottom: 24px;
+}
+
+.inventory-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.inventory-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.inventory-form input,
+.inventory-form select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d9c8b4;
+  background: #f8f5ef;
+  border-radius: 4px;
+  font-size: 15px;
+  color: #25221f;
+}
+
+.inventory-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.inventory-form .inventory-actions {
+  grid-column: 1 / -1;
+}
+
+.inventory-page button {
+  background: #25221f;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.inventory-page button:hover {
+  background: #b69a60;
+}
+
+.inventory-page button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.inventory-page .inventory-delete {
+  background: #a34e4e;
+}
+
+.inventory-table-wrapper {
+  overflow-x: auto;
+}
+
+.inventory-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.inventory-table th,
+.inventory-table td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #d9c8b4;
+}
+
+.inventory-table th {
+  background: #f8f5ef;
+}
+
+.inventory-table img {
+  width: 60px;
+  height: 75px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.inventory-success {
+  color: #287443;
+  margin-top: 18px;
+}
+
+.inventory-error {
+  color: #b52e31;
+  margin-top: 18px;
+}
+
+@media (max-width: 768px) {
+  .inventory-form {
+    grid-template-columns: 1fr;
+  }
+
+  .inventory-heading h1 {
+    font-size: 30px;
+  }
+
+  .inventory-panel {
+    padding: 16px;
+  }
+}

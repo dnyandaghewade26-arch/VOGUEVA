@@ -31,6 +31,7 @@ function Navbar() {
           <NavLink to="/contact">
             Contact
           </NavLink>
+          <NavLink to="/inventory">Inventory</NavLink>
 
         </div>
 

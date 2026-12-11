@@ -1,0 +1,132 @@
+{
+  "info": {
+    "name": "VOGUEVA Product API",
+    "description": "Reconstructed request collection; inclusion does not establish that requests were tested.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/"
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Products",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/api/products"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Single Product",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/api/products/1"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Product",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Premium Black Blazer\",\n    \"category\": \"Blazers\",\n    \"price\": 3999,\n    \"stock\": 10,\n    \"image\": \"/images/blazer.jpg\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Product",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/api/products/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Classic Beige Blazer\",\n    \"category\": \"Blazers\",\n    \"price\": 2799,\n    \"stock\": 20,\n    \"image\": \"/images/blazer.jpg\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Product",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:3000/api/products/2"
+      },
+      "response": []
+    },
+    {
+      "name": "Invalid Product Data",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"AB\",\n    \"category\": \"Shoes\",\n    \"price\": -500,\n    \"stock\": -10,\n    \"image\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Product Not Found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/api/products/9999"
+      },
+      "response": []
+    },
+    {
+      "name": "Unknown Endpoint",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/api/unknown"
+      },
+      "response": []
+    }
+  ]
+}
