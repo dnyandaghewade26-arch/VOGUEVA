@@ -9,7 +9,7 @@
 
 VOGUEVA is a fashion boutique and inventory management system developed as part of the M.Tech Full Stack Development Laboratory.
 
-The project aims to provide a modern, elegant and responsive platform for displaying fashion products and managing inventory.
+The project provides a modern, elegant and responsive platform for displaying fashion products and managing inventory using full stack web technologies.
 
 ## Academic Details
 
@@ -18,13 +18,9 @@ The project aims to provide a modern, elegant and responsive platform for displa
 - Institute: PCCOE, Pune
 - Subject: Full Stack Development Laboratory
 
-## Experiment 1 - React Frontend UI
+## Technologies Used
 
-### Objective
-
-To design and develop a responsive frontend application using React, reusable components, state management, event handling and client-side routing.
-
-### Technologies Used
+### Frontend
 
 - React JS
 - JavaScript
@@ -32,7 +28,31 @@ To design and develop a responsive frontend application using React, reusable co
 - CSS3
 - Vite
 - React Router
+
+### Backend
+
+- Node.js
+- Express.js
+- RESTful APIs
+- CORS
+- Express Validator
+- Nodemon
+
+### Database and Development Tools
+
+- PostgreSQL
+- Docker Desktop
+- Docker Compose
+- Node PostgreSQL (pg)
+- Dotenv
+- Postman
 - Git and GitHub
+
+## Experiment 1 - React Frontend UI
+
+### Objective
+
+To design and develop a responsive frontend application using React, reusable components, state management, event handling and client-side routing.
 
 ### Features Implemented
 
@@ -48,31 +68,184 @@ To design and develop a responsive frontend application using React, reusable co
 - Responsive desktop, tablet and mobile layouts
 - Client-side navigation
 
-### Installation and Execution
+## Experiment 2 - RESTful Backend API
 
-1. Clone the repository:
+### Objective
 
-       git clone https://github.com/dnyandaghewade26-arch/VOGUEVA.git
+To develop RESTful APIs using Node.js and Express.js for managing fashion products and inventory.
 
-2. Navigate to the frontend directory:
+### Features Implemented
 
-       cd VOGUEVA/frontend
+- Express.js backend server
+- RESTful API architecture
+- Create, Read, Update and Delete operations
+- Product input validation
+- HTTP status codes
+- Error handling
+- Postman API testing
+- React inventory management interface
+- Frontend and backend communication
 
-3. Install dependencies:
+## Experiment 3 - Database Integration
 
-       npm install
+### Objective
 
-4. Start the development server:
+To integrate PostgreSQL with the backend application and implement persistent database storage, filtering, sorting and aggregation.
 
-       npm run dev
+### Features Implemented
 
-5. Open the localhost URL displayed in the terminal.
+- PostgreSQL database using Docker
+- Docker Compose configuration
+- Product table and database schema
+- Database constraints and indexes
+- Sample product data insertion
+- PostgreSQL connection using pg
+- Environment variable configuration
+- Database-based CRUD operations
+- Parameterized SQL queries
+- Product searching and filtering
+- Price, name and stock-based sorting
+- Inventory summary and aggregation
+- Dynamic React Collections page
+- Frontend inventory management
+- Data persistence after backend restart
+- Database schema and sample data scripts
 
-### Production Build
+## REST API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | / | API health check |
+| GET | /api/products | Retrieve all products |
+| GET | /api/products/:id | Retrieve a single product |
+| POST | /api/products | Create a product |
+| PUT | /api/products/:id | Update a product |
+| DELETE | /api/products/:id | Delete a product |
+| GET | /api/products?category=Dresses | Filter products |
+| GET | /api/products?search=Blazer | Search products |
+| GET | /api/products?sort=price_desc | Sort products |
+| GET | /api/products/summary | Inventory summary |
+
+## HTTP Status Codes
+
+| Status Code | Description |
+|---|---|
+| 200 | Successful request |
+| 201 | Product created successfully |
+| 400 | Invalid request or validation error |
+| 404 | Product or endpoint not found |
+| 500 | Internal server error |
+
+## Database Configuration
+
+- Database: PostgreSQL
+- Database Name: vogueva_inventory
+- Table Name: products
+- Database Port: 5432
+- Backend Port: 3000
+- Frontend Port: 5173
+
+### Product Table
+
+| Column | Data Type |
+|---|---|
+| id | SERIAL PRIMARY KEY |
+| name | VARCHAR(150) |
+| category | VARCHAR(50) |
+| price | NUMERIC(10,2) |
+| stock | INTEGER |
+| image | VARCHAR(255) |
+| created_at | TIMESTAMPTZ |
+
+## Project Structure
+
+    VOGUEVA/
+    ├── backend/
+    │   ├── db.js
+    │   ├── server.js
+    │   ├── schema.sql
+    │   ├── seed.sql
+    │   ├── .env.example
+    │   ├── package.json
+    │   └── package-lock.json
+    ├── frontend/
+    │   ├── public/
+    │   ├── src/
+    │   │   ├── components/
+    │   │   ├── pages/
+    │   │   ├── App.jsx
+    │   │   └── App.css
+    │   └── package.json
+    ├── compose.yaml
+    ├── .env.example
+    ├── .gitignore
+    └── README.md
+
+## Installation and Execution
+
+### 1. Clone the Repository
+
+    git clone https://github.com/dnyandaghewade26-arch/VOGUEVA.git
+
+    cd VOGUEVA
+
+### 2. Configure Environment Variables
+
+Create a root .env file using the root .env.example template.
+
+Create a backend/.env file using backend/.env.example.
+
+Set the same database password in both files.
+
+Actual passwords must not be committed to GitHub.
+
+### 3. Start PostgreSQL
+
+Start Docker Desktop and run the following command from the project root:
+
+    docker compose up -d
+
+### 4. Initialize the Database
+
+For a new database, run the following commands from the project root using PowerShell:
+
+    Get-Content backend/schema.sql | docker exec -i mtech-postgres psql -U postgres -d vogueva_inventory -v ON_ERROR_STOP=1
+
+    Get-Content backend/seed.sql | docker exec -i mtech-postgres psql -U postgres -d vogueva_inventory -v ON_ERROR_STOP=1
+
+Run the seed script only once to avoid duplicate sample products.
+
+### 5. Start the Backend
+
+    cd backend
+    npm install
+    npm run dev
+
+Backend URL:
+
+    http://localhost:3000
+
+### 6. Start the Frontend
+
+Open a separate terminal from the project root:
+
+    cd frontend
+    npm install
+    npm run dev
+
+Frontend URL:
+
+    http://localhost:5173
+
+## Production Build
+
+Run from the frontend directory:
 
     npm run build
 
-### Code Quality Testing
+## Code Quality Testing
+
+Run from the frontend directory:
 
     npm run lint
 
@@ -81,16 +254,20 @@ To design and develop a responsive frontend application using React, reusable co
 | Experiment | Description | Status |
 |---|---|---|
 | Experiment 1 | React Frontend UI | Implemented |
-| Experiment 2 | RESTful Backend API | Upcoming |
-| Experiment 3 | Database Integration | Upcoming |
+| Experiment 2 | RESTful Backend API | Implemented |
+| Experiment 3 | Database Integration | Implemented |
 | Experiment 4 | Authentication and Authorization | Upcoming |
 | Experiment 5 | Full Stack Application Integration | Upcoming |
 
 ## Current Scope
 
-Experiment 1 focuses on frontend development. Product data is currently stored locally, and the contact form demonstrates frontend validation without sending actual emails.
+VOGUEVA currently includes a responsive React frontend, Express.js RESTful backend and PostgreSQL database integration.
 
-Backend APIs, database connectivity, authentication and inventory management operations will be implemented in subsequent experiments.
+Products are dynamically retrieved from the database. Inventory operations support adding, viewing, updating and deleting products.
+
+Authentication, authorization and final deployment will be implemented in subsequent experiments.
+
+The contact form demonstrates frontend validation without sending actual emails.
 
 ## Purpose
 

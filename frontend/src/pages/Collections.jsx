@@ -1,71 +1,68 @@
-import { useState } from 'react'
+
+import { useEffect, useState } from 'react'
 import ProductCard from '../components/ProductCard'
 
-const products = [
-  {
-    id: 1,
-    name: 'Classic Beige Blazer',
-    category: 'Blazers',
-    price: 2499,
-    stock: 12,
-    image: '/images/blazer.jpg'
-  },
-  {
-    id: 2,
-    name: 'Midnight Satin Dress',
-    category: 'Dresses',
-    price: 2999,
-    stock: 0,
-    image: '/images/dress.jpg'
-  },
-  {
-    id: 3,
-    name: 'Ivory Elegant Shirt',
-    category: 'Tops',
-    price: 1499,
-    stock: 15,
-    image: '/images/shirt.jpg'
-  },
-  {
-    id: 4,
-    name: 'Classic Brown Jacket',
-    category: 'Jackets',
-    price: 3499,
-    stock: 8,
-    image: '/images/jacket.jpg'
-  },
-  {
-    id: 5,
-    name: 'Timeless Floral Dress',
-    category: 'Dresses',
-    price: 2299,
-    stock: 10,
-    image: '/images/floral-dress.jpg'
-  },
-  {
-    id: 6,
-    name: 'Elegant Satin Top',
-    category: 'Tops',
-    price: 1299,
-    stock: 6,
-    image: '/images/top.jpg'
-  }
-]
+const API_URL = 'http://localhost:3000/api/products'
 
 function Collections() {
+  const [products, setProducts] = useState([])
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
+  const [sort, setSort] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch = product.name
-      .toLowerCase()
-      .includes(search.toLowerCase())
+  useEffect(() => {
+    const controller = new AbortController()
 
-    const matchesCategory =
-      category === 'All' || product.category === category
+    async function fetchProducts() {
+      setLoading(true)
+      setError('')
 
-    return matchesSearch && matchesCategory
-  })
+      try {
+        const params = new URLSearchParams()
+
+        if (search.trim()) {
+          params.set('search', search.trim())
+        }
+
+        if (category !== 'All') {
+          params.set('category', category)
+        }
+
+        if (sort) {
+          params.set('sort', sort)
+        }
+
+        const response = await fetch(
+          `${API_URL}?${params.toString()}`,
+          { signal: controller.signal }
+        )
+
+        if (!response.ok) {
+          throw new Error('Unable to load products')
+        }
+
+        const result = await response.json()
+
+        if (!controller.signal.aborted) {
+          setProducts(result.data)
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(err.message)
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    fetchProducts()
+
+    return () => controller.abort()
+  }, [search, category, sort])
 
   return (
     <main className="collections-page">
@@ -106,16 +103,44 @@ function Collections() {
             <option value="Jackets">Jackets</option>
           </select>
 
+          <select
+            aria-label="Sort products"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+          >
+            <option value="">Default Sorting</option>
+            <option value="price_asc">
+              Price: Low to High
+            </option>
+            <option value="price_desc">
+              Price: High to Low
+            </option>
+            <option value="name_asc">
+              Name: A to Z
+            </option>
+            <option value="stock_desc">
+              Stock: High to Low
+            </option>
+          </select>
+
         </div>
 
         <p className="product-count">
-          {filteredProducts.length} Products Found
+          {loading
+            ? 'Loading products...'
+            : error
+              ? 'Unable to load products'
+              : `${products.length} Products Found`}
         </p>
 
         <div className="product-grid">
 
-          {filteredProducts.length > 0 ? (
-            filteredProducts.map((product) => (
+          {loading ? (
+            <p>Loading collection...</p>
+          ) : error ? (
+            <p className="no-products">{error}</p>
+          ) : products.length > 0 ? (
+            products.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}

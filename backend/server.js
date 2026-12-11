@@ -1,288 +1,326 @@
 const express = require("express");
 const cors = require("cors");
+const { body, validationResult } = require("express-validator");
+const pool = require("./db");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
-app.use(cors({ origin: "http://localhost:5173" }));
+app.use(cors({
+    origin: "http://localhost:5173"
+}));
+
 app.use(express.json());
 
-// VOGUEVA Product Data (In-Memory Storage)
-let products = [
-  {
-    id: 1,
-    name: "Classic Beige Blazer",
-    category: "Blazers",
-    price: 2499,
-    stock: 12,
-    image: "/images/blazer.jpg"
-  },
-  {
-    id: 2,
-    name: "Midnight Satin Dress",
-    category: "Dresses",
-    price: 2999,
-    stock: 0,
-    image: "/images/dress.jpg"
-  },
-  {
-    id: 3,
-    name: "Ivory Elegant Shirt",
-    category: "Tops",
-    price: 1499,
-    stock: 15,
-    image: "/images/shirt.jpg"
-  },
-  {
-    id: 4,
-    name: "Classic Brown Jacket",
-    category: "Jackets",
-    price: 3499,
-    stock: 8,
-    image: "/images/jacket.jpg"
-  },
-  {
-    id: 5,
-    name: "Timeless Floral Dress",
-    category: "Dresses",
-    price: 2299,
-    stock: 10,
-    image: "/images/floral-dress.jpg"
-  },
-  {
-    id: 6,
-    name: "Elegant Satin Top",
-    category: "Tops",
-    price: 1299,
-    stock: 6,
-    image: "/images/top.jpg"
-  }
+// Product validation
+const productValidation = [
+    body("name")
+        .isString()
+        .trim()
+        .isLength({ min: 3, max: 150 })
+        .withMessage("Product name must contain 3 to 150 characters"),
+
+    body("category")
+        .isIn(["Blazers", "Dresses", "Tops", "Jackets"])
+        .withMessage("Invalid product category"),
+
+    body("price")
+        .isFloat({ gt: 0, max: 99999999.99 })
+        .withMessage("Price must be a positive valid number"),
+
+    body("stock")
+        .isInt({ min: 0, max: 2147483647 })
+        .withMessage("Stock must be a non-negative integer"),
+
+    body("image")
+        .isIn([
+            "/images/blazer.jpg",
+            "/images/dress.jpg",
+            "/images/shirt.jpg",
+            "/images/jacket.jpg",
+            "/images/floral-dress.jpg",
+            "/images/top.jpg"
+        ])
+        .withMessage("Invalid product image")
 ];
 
-let nextId = 7;
+function validateProduct(req, res, next) {
+    const errors = validationResult(req);
 
+    if (!errors.isEmpty()) {
+        return res.status(400).json({
+            error: "Validation failed",
+            details: errors.array().map(error => error.msg)
+        });
+    }
 
-// Health Check API
-app.get("/", (req, res) => {
-  res.status(200).json({
-    message: "VOGUEVA Product API is running"
-  });
-});
-
-// READ - Get All Products
-app.get("/api/products", (req, res) => {
-  res.status(200).json({
-    data: products
-  });
-});
-
-// READ - Get Single Product
-app.get("/api/products/:id", (req, res) => {
-  const id = Number(req.params.id);
-
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({
-      error: "Product ID must be a positive integer"
-    });
-  }
-
-  const product = products.find(p => p.id === id);
-
-  if (!product) {
-    return res.status(404).json({
-      error: "Product not found"
-    });
-  }
-
-  res.status(200).json({ data: product });
-});
-
-// CREATE - Add New Product
-app.post("/api/products", (req, res) => {
-  const errors = validateProduct(req.body);
-
-  if (errors.length) {
-    return res.status(400).json({
-      error: "Validation failed",
-      details: errors
-    });
-  }
-
-  const { name, category, price, stock, image } = req.body;
-
-  const product = {
-    id: nextId++,
-    name: name.trim(),
-    category: category.trim(),
-    price,
-    stock,
-    image: image.trim()
-  };
-
-  products.push(product);
-
-  res.status(201).json({
-    message: "Product created successfully",
-    data: product
-  });
-});
-
-// UPDATE - Update Existing Product
-app.put("/api/products/:id", (req, res) => {
-  const id = Number(req.params.id);
-
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({
-      error: "Product ID must be a positive integer"
-    });
-  }
-
-  const product = products.find(p => p.id === id);
-
-  if (!product) {
-    return res.status(404).json({
-      error: "Product not found"
-    });
-  }
-
-  const errors = validateProduct(req.body);
-
-  if (errors.length) {
-    return res.status(400).json({
-      error: "Validation failed",
-      details: errors
-    });
-  }
-
-  const { name, category, price, stock, image } = req.body;
-
-  product.name = name.trim();
-  product.category = category.trim();
-  product.price = price;
-  product.stock = stock;
-  product.image = image.trim();
-
-  res.status(200).json({
-    message: "Product updated successfully",
-    data: product
-  });
-});
-
-// DELETE - Remove Product
-app.delete("/api/products/:id", (req, res) => {
-  const id = Number(req.params.id);
-
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({
-      error: "Product ID must be a positive integer"
-    });
-  }
-
-  const index = products.findIndex(p => p.id === id);
-
-  if (index === -1) {
-    return res.status(404).json({
-      error: "Product not found"
-    });
-  }
-
-  const deleted = products.splice(index, 1)[0];
-
-  res.status(200).json({
-    message: "Product deleted successfully",
-    data: deleted
-  });
-});
-
-
-// Product Request Validation
-function validateProduct(body) {
-  const { name, category, price, stock, image } = body || {};
-  const errors = [];
-
-  const allowedCategories = [
-    "Blazers",
-    "Dresses",
-    "Tops",
-    "Jackets"
-  ];
-
-  // Validate Product Name
-  if (typeof name !== "string" || name.trim().length < 3) {
-    errors.push(
-      "Product name must contain at least 3 characters"
-    );
-  }
-
-  // Validate Category
-  if (
-    typeof category !== "string" ||
-    !allowedCategories.includes(category.trim())
-  ) {
-    errors.push(
-      "Category must be Blazers, Dresses, Tops or Jackets"
-    );
-  }
-
-  // Validate Price
-  if (
-    typeof price !== "number" ||
-    !Number.isFinite(price) ||
-    price <= 0
-  ) {
-    errors.push(
-      "Price must be a number greater than 0"
-    );
-  }
-
-  // Validate Stock
-  if (!Number.isInteger(stock) || stock < 0) {
-    errors.push(
-      "Stock must be a non-negative integer"
-    );
-  }
-
-  // Validate Image Path
-  if (
-    typeof image !== "string" ||
-    !/^\/images\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(image.trim())
-  ) {
-    errors.push(
-      "Image must be a valid local product image path"
-    );
-  }
-
-  return errors;
+    next();
 }
 
+function validateId(req, res, next) {
+    const id = Number(req.params.id);
 
-// Handle Unknown API Endpoints
-app.use((req, res) => {
-  res.status(404).json({
-    error: "Endpoint not found",
-    path: req.originalUrl
-  });
-});
+    if (!Number.isInteger(id) || id <= 0 || id > 2147483647) {
+        return res.status(400).json({
+            error: "Invalid product ID"
+        });
+    }
 
-// Global Error Handling Middleware
-app.use((err, req, res, next) => {
-  console.error(err);
+    next();
+}
 
-  if (err.type === "entity.parse.failed") {
-    return res.status(400).json({
-      error: "Invalid JSON request body"
+// Format PostgreSQL numeric price
+function formatProduct(product) {
+    return {
+        ...product,
+        price: Number(product.price)
+    };
+}
+
+// Home route
+app.get("/", (req, res) => {
+    res.status(200).json({
+        message: "VOGUEVA Product API is running",
+        database: "PostgreSQL"
     });
-  }
-
-  res.status(500).json({
-    error: "Internal server error"
-  });
 });
 
-// Start VOGUEVA Backend Server
+// READ - Get all products with filtering and sorting
+app.get("/api/products", async (req, res, next) => {
+    try {
+        const { category, search, minPrice, maxPrice, sort } = req.query;
+
+        let query = "SELECT * FROM products WHERE 1=1";
+        const values = [];
+
+        if (category) {
+            values.push(category);
+            query += ` AND category = $${values.length}`;
+        }
+
+        if (search) {
+            values.push(`%${search}%`);
+            query += ` AND name ILIKE $${values.length}`;
+        }
+
+        if (minPrice !== undefined) {
+            if (
+                typeof minPrice !== "string" ||
+                minPrice.trim() === "" ||
+                !Number.isFinite(Number(minPrice)) ||
+                Number(minPrice) < 0
+            ) {
+                return res.status(400).json({
+                    error: "Invalid minimum price"
+                });
+            }
+
+            values.push(Number(minPrice));
+            query += ` AND price >= $${values.length}`;
+        }
+
+        if (maxPrice !== undefined) {
+            if (
+                typeof maxPrice !== "string" ||
+                maxPrice.trim() === "" ||
+                !Number.isFinite(Number(maxPrice)) ||
+                Number(maxPrice) < 0
+            ) {
+                return res.status(400).json({
+                    error: "Invalid maximum price"
+                });
+            }
+
+            values.push(Number(maxPrice));
+            query += ` AND price <= $${values.length}`;
+        }
+
+        if (
+            minPrice !== undefined &&
+            maxPrice !== undefined &&
+            Number(minPrice) > Number(maxPrice)
+        ) {
+            return res.status(400).json({
+                error: "Minimum price cannot exceed maximum price"
+            });
+        }
+
+        const sorting = new Map([
+            ["price_asc", "price ASC"],
+            ["price_desc", "price DESC"],
+            ["name_asc", "name ASC"],
+            ["stock_desc", "stock DESC"]
+        ]);
+
+        query += " ORDER BY " + (sorting.get(sort) || "id ASC");
+
+        const result = await pool.query(query, values);
+
+        res.status(200).json({
+            data: result.rows.map(formatProduct)
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+// GET - Inventory summary
+app.get("/api/products/summary", async (req, res, next) => {
+    try {
+        const result = await pool.query(`
+            SELECT
+                COUNT(*) AS total_products,
+                COALESCE(SUM(stock), 0) AS total_stock,
+                COALESCE(ROUND(AVG(price), 2), 0) AS average_price,
+                COALESCE(SUM(price * stock), 0) AS inventory_value
+            FROM products
+        `);
+
+        const summary = result.rows[0];
+
+        res.status(200).json({
+            data: {
+                total_products: Number(summary.total_products),
+                total_stock: Number(summary.total_stock),
+                average_price: Number(summary.average_price),
+                inventory_value: Number(summary.inventory_value)
+            }
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+// READ - Get single product
+app.get("/api/products/:id", validateId, async (req, res, next) => {
+    try {
+        const result = await pool.query(
+            "SELECT * FROM products WHERE id = $1",
+            [req.params.id]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                error: "Product not found"
+            });
+        }
+
+        res.status(200).json({
+            data: formatProduct(result.rows[0])
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+// CREATE - Add new product
+app.post(
+    "/api/products",
+    productValidation,
+    validateProduct,
+    async (req, res, next) => {
+        try {
+            const { name, category, price, stock, image } = req.body;
+
+            const result = await pool.query(
+                `INSERT INTO products
+                (name, category, price, stock, image)
+                VALUES ($1, $2, $3, $4, $5)
+                RETURNING *`,
+                [name, category, price, stock, image]
+            );
+
+            res.status(201).json({
+                message: "Product created successfully",
+                data: formatProduct(result.rows[0])
+            });
+        } catch (error) {
+            next(error);
+        }
+    }
+);
+
+// UPDATE - Edit existing product
+app.put(
+    "/api/products/:id",
+    validateId,
+    productValidation,
+    validateProduct,
+    async (req, res, next) => {
+        try {
+            const { name, category, price, stock, image } = req.body;
+
+            const result = await pool.query(
+                `UPDATE products
+                SET name = $1,
+                    category = $2,
+                    price = $3,
+                    stock = $4,
+                    image = $5
+                WHERE id = $6
+                RETURNING *`,
+                [name, category, price, stock, image, req.params.id]
+            );
+
+            if (result.rows.length === 0) {
+                return res.status(404).json({
+                    error: "Product not found"
+                });
+            }
+
+            res.status(200).json({
+                message: "Product updated successfully",
+                data: formatProduct(result.rows[0])
+            });
+        } catch (error) {
+            next(error);
+        }
+    }
+);
+
+// DELETE - Remove product
+app.delete("/api/products/:id", validateId, async (req, res, next) => {
+    try {
+        const result = await pool.query(
+            "DELETE FROM products WHERE id = $1 RETURNING *",
+            [req.params.id]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                error: "Product not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "Product deleted successfully",
+            data: formatProduct(result.rows[0])
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+// Unknown route
+app.use((req, res) => {
+    res.status(404).json({
+        error: "Route not found"
+    });
+});
+
+// Global error handler
+app.use((error, req, res, next) => {
+    console.error(error.message);
+
+    res.status(error.status === 400 ? 400 : 500).json({
+        error: error.status === 400
+            ? "Invalid request"
+            : "Internal server error"
+    });
+});
+
+// Start server
 app.listen(PORT, () => {
-  console.log(
-    `VOGUEVA Product API running at http://localhost:${PORT}`
-  );
+    console.log(`VOGUEVA API running at http://localhost:${PORT}`);
+    console.log("Using PostgreSQL Database");
 });
