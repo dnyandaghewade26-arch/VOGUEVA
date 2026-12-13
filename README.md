@@ -272,3 +272,40 @@ The contact form demonstrates frontend validation without sending actual emails.
 ## Purpose
 
 This project is developed for academic and educational purposes.
+
+## Experiment 4 - Authentication and Authorization
+
+Implemented secure user authentication and role-based authorization
+for the VOGUEVA Fashion Boutique & Inventory Management System.
+
+### Features
+- User Registration and Login
+- Password Hashing using bcryptjs
+- JWT Token Generation and Verification
+- Admin and User Role Management
+- Protected Product APIs
+- Admin-only Product Management
+- PostgreSQL Users Table
+
+### Authentication Endpoints
+- POST /api/auth/register
+- POST /api/auth/login
+- GET /api/auth/me
+
+### API Testing
+- 201 Created - Successful Registration
+- 200 OK - Successful Login and Authorized Access
+- 401 Unauthorized - Missing Authentication Token
+- 403 Forbidden - Restricted User Access
+- 201 Created - Admin Product Creation
+
+### Technologies Used
+- Node.js
+- Express.js
+- PostgreSQL
+- Docker
+- bcryptjs
+- JSON Web Token (JWT)
+- Postman
+
+Frontend authentication integration is pending for Experiment 5.

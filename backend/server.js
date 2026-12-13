@@ -2,7 +2,11 @@ const express = require("express");
 const cors = require("cors");
 const { body, validationResult } = require("express-validator");
 const pool = require("./db");
-
+const {
+    router: authRouter,
+    authenticateToken,
+    authorizeAdmin
+} = require("./auth");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -11,6 +15,17 @@ app.use(cors({
 }));
 
 app.use(express.json());
+app.use("/api/auth", authRouter);
+
+app.use("/api/products", authenticateToken);
+
+app.use("/api/products", (req, res, next) => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+        return authorizeAdmin(req, res, next);
+    }
+
+    next();
+});
 
 // Product validation
 const productValidation = [
