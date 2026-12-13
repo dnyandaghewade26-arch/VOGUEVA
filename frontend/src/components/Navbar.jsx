@@ -1,44 +1,74 @@
-import { NavLink } from 'react-router'
+import { NavLink, Link, useNavigate } from "react-router";
+import { useAuth } from "../AuthContext";
 
 function Navbar() {
-  return (
-    <header className="header">
+    const { user, isAuthenticated, isAdmin, loading, logout } = useAuth();
+    const navigate = useNavigate();
 
-      <div className="announcement">
-        TIMELESS FASHION • EFFORTLESS ELEGANCE
-      </div>
+    function handleLogout() {
+        logout();
+        navigate("/login", { replace: true });
+    }
 
-      <nav className="navbar">
+    return (
+        <header>
+            <div className="announcement-bar">
+                Timeless Fashion. Effortless Elegance.
+            </div>
 
-        <NavLink to="/" className="logo">
-          VOGUEVA
-        </NavLink>
+            <nav className="navbar">
+                <Link to="/" className="logo">
+                    VOGUEVA
+                </Link>
 
-        <div className="nav-links">
+                <div className="nav-links">
+                    <NavLink to="/" end>Home</NavLink>
 
-          <NavLink to="/" end>
-            Home
-          </NavLink>
+                    <NavLink to="/collections">
+                        Collections
+                    </NavLink>
 
-          <NavLink to="/about">
-            About
-          </NavLink>
+                    <NavLink to="/about">About</NavLink>
 
-          <NavLink to="/collections">
-            Collections
-          </NavLink>
+                    <NavLink to="/contact">Contact</NavLink>
 
-          <NavLink to="/contact">
-            Contact
-          </NavLink>
-          <NavLink to="/inventory">Inventory</NavLink>
+                    {isAdmin && (
+                        <NavLink to="/inventory">
+                            Inventory
+                        </NavLink>
+                    )}
 
-        </div>
+                    {!loading && (
+                        isAuthenticated ? (
+                            <div className="nav-account">
+                                <span className="nav-user">
+                                    {user?.name}
+                                </span>
 
-      </nav>
+                                <span className="nav-role">
+                                    {isAdmin ? "Admin" : "Customer"}
+                                </span>
 
-    </header>
-  )
+                                <button
+                                    className="nav-logout"
+                                    onClick={handleLogout}
+                                >
+                                    Logout
+                                </button>
+                            </div>
+                        ) : (
+                            <NavLink
+                                to="/login"
+                                className="nav-login"
+                            >
+                                Login
+                            </NavLink>
+                        )
+                    )}
+                </div>
+            </nav>
+        </header>
+    );
 }
 
-export default Navbar
+export default Navbar;
